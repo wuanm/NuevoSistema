@@ -111,14 +111,175 @@
                 <div class="card"><h3>12</h3><p>Maestros</p></div>
                 <div class="card"><h3>4</h3><p>Carreras</p></div>
             </div>
+            <section class="card" style="margin-top: 20px;">
+    <h2>Registrar Nuevo Usuario</h2>
+    <div style="display: grid; gap: 15px;">
+        <input type="text" id="regNombre" placeholder="Nombre completo">
+        <input type="email" id="regCorreo" placeholder="Correo electrónico">
+        <input type="password" id="regPass" placeholder="Contraseña">
+        
+        <select id="regRol">
+            <option value="2">Maestro</option>
+            <option value="3">Alumno</option>
+        </select>
+
+        <select id="regCarrera">
+            <option value="1">Sistemas</option>
+            <option value="2">Administración</option>
+        </select>
+
+        <button onclick="guardarUsuario()" style="padding: 10px; background: #27ae60; color: white; border: none; border-radius: 5px; cursor: pointer;">
+            💾 Guardar en Base de Datos
+        </button>
+    </div>
+</section>
+
+    <div class="card">
+    <h3>Nueva Carrera</h3>
+    <input type="text" id="nombreCarrera" placeholder="Nombre de la carrera (Ej. Medicina)">
+    <button onclick="guardarCarrera()">Añadir Carrera</button>
+</div>
+
+    <section class="card" style="margin-top: 20px;">
+    <h3>Personal y Alumnos Registrados</h3>
+    <table id="tablaUsuarios" style="width:100%; border-collapse: collapse; margin-top: 15px;">
+        <thead>
+            <tr style="background-color: #f1f2f6; text-align: left;">
+                <th style="padding: 10px;">Nombre</th>
+                <th style="padding: 10px;">Correo</th>
+                <th style="padding: 10px;">Rol</th>
+                <th style="padding: 10px;">Carrera</th>
+            </tr>
+        </thead>
+        <tbody id="cuerpoTabla">
+            </tbody>
+    </table>
+</section>
+
+
+
+
         </main>
     </div>
 
+
     <script>
-        // Recuperamos el nombre que guardaremos al hacer login
+    // 1. AL CARGAR LA PÁGINA
+    window.onload = () => {
         const nombre = localStorage.getItem('nombre_usuario');
-        if(!nombre) window.location.href = '/'; // Seguridad básica
+        if(!nombre) {
+            window.location.href = '/'; 
+            return;
+        }
+        // Aplicamos el nombre al título
         document.getElementById('userTitle').innerText = `Bienvenido, ${nombre}`;
-    </script>
+        
+        // Cargamos los datos iniciales desde la Base de Datos
+        cargarCarrerasEnSelect(); 
+        listarUsuarios();
+    };
+
+    // 2. TRAER CARRERAS (Para que el selector siempre esté al día)
+    async function cargarCarrerasEnSelect() {
+        try {
+            const res = await fetch('/api/carreras');
+            const carreras = await res.json();
+
+            // --- AGREGAMOS ESTO ---
+        console.log("Navegador: Datos recibidos del servidor:", carreras);
+            
+            const select = document.getElementById('regCarrera');
+            // Mapeamos los datos de la DB al HTML
+            select.innerHTML = carreras.map(c => `
+                <option value="${c.id}">${c.nombre}</option>
+            `).join('');
+        } catch (error) {
+            console.error("Error al cargar carreras:", error);
+        }
+    }
+
+    // 3. GUARDAR NUEVA CARRERA
+    async function guardarCarrera() {
+        const input = document.getElementById('nombreCarrera');
+        const nombre = input.value;
+        
+        if(!nombre) return alert("Escribe el nombre de la carrera");
+
+        const res = await fetch('/api/carreras', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ nombre: nombre })
+        });
+        const data = await res.json();
+        alert(data.mensaje);
+        
+        input.value = ""; // Limpiamos el campo
+        cargarCarrerasEnSelect(); // REFRESCAMOS el selector de arriba automáticamente
+    }
+
+    // 4. GUARDAR USUARIO (Maestro o Alumno)
+    async function guardarUsuario() {
+        const datos = {
+            nombre: document.getElementById('regNombre').value,
+            correo: document.getElementById('regCorreo').value,
+            password: document.getElementById('regPass').value,
+            rol_id: document.getElementById('regRol').value,
+            carrera_id: document.getElementById('regCarrera').value
+        };
+
+        const res = await fetch('/api/usuarios', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(datos)
+        });
+
+        const result = await res.json();
+        alert(result.mensaje);
+        
+        listarUsuarios(); // REFRESCAMOS la tabla de abajo automáticamente
+    }
+
+    // 5. LISTAR TODOS LOS USUARIOS (Con su carrera y rol real)
+  async function listarUsuarios() {
+    try {
+        const res = await fetch('/api/usuarios-lista');
+        const usuarios = await res.json();
+        
+        console.log("Datos de usuarios recibidos:", usuarios); 
+
+        const tbody = document.getElementById('cuerpoTabla');
+        tbody.innerHTML = ""; 
+
+        // Verificamos que sea una lista para que no falle el forEach
+        const listaSegura = Array.isArray(usuarios) ? usuarios : [];
+
+        if (listaSegura.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:20px;">No hay usuarios registrados</td></tr>`;
+            return;
+        }
+
+        listaSegura.forEach(u => {
+            // "Traductor" manual de Roles (ya que no usamos tabla roles en DB)
+            let txtRol = "";
+            if (u.rol_id == 1) txtRol = "Director";
+            else if (u.rol_id == 2) txtRol = "Maestro";
+            else if (u.rol_id == 3) txtRol = "Alumno";
+            else txtRol = "Externo";
+
+            tbody.innerHTML += `
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 10px;">${u.nombre}</td>
+                    <td style="padding: 10px;">${u.correo}</td>
+                    <td style="padding: 10px;"><span style="background:#ebedef; padding:3px 8px; border-radius:4px;">${txtRol}</span></td>
+                    <td style="padding: 10px;">${u.carrera || 'Sin Carrera'}</td>
+                </tr>
+            `;
+        });
+    } catch (error) {
+        console.error("Error al pintar la tabla:", error);
+    }
+}
+
+</script>
 </body>
 </html>
