@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Acceso - Escuela Virtual</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e9ecef;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px; /* Optimizado para escritorio */
+        }
+        h1 {
+            /* Usamos tu idea de 3 tamaños: min, preferido, max */
+            font-size: clamp(1.5rem, 5vw, 2.2rem); 
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            box-sizing: border-box; /* Evita que el input se salga del cuadro */
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h1>Escuela Virtual</h1>
+        <input type="email" id="userEmail" placeholder="Correo electrónico">
+        <input type="password" id="userPass" placeholder="Contraseña">
+        <button onclick="intentarLogin()">Entrar al Sistema</button>
+    </div>
+
+    <script>
+        async function intentarLogin() {
+    const email = document.getElementById('userEmail').value;
+    const pass = document.getElementById('userPass').value;
+
+    const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ correo: email, password: pass })
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+        localStorage.setItem('nombre_usuario', data.nombre); // Guardamos para el Header
+        window.location.href = '/escritorio.html'; // ¡Redirección!
+    } else {
+        alert("Error: " + data.mensaje);
+    }
+}
+    </script>
+
+ 
+ 
+</body>
+</html>

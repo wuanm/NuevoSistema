@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Dirección - Escuela Virtual</title>
+    <style>
+        :root {
+            --sidebar-width: 250px;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+        }
+
+        body {
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        /* BARRA LATERAL */
+        aside {
+            width: var(--sidebar-width);
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        aside h2 {
+            font-size: clamp(1.2rem, 2vw, 1.5rem);
+            border-bottom: 1px solid #555;
+            padding-bottom: 10px;
+        }
+
+        nav a {
+            color: #bdc3c7;
+            text-decoration: none;
+            display: block;
+            padding: 10px 0;
+            transition: 0.3s;
+        }
+
+        nav a:hover { color: white; padding-left: 10px; }
+
+        /* CONTENIDO DERECHO */
+        .wrapper {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            height: 60px;
+            background: white;
+            display: flex;
+            align-items: center;
+            padding: 0 30px;
+            justify-content: space-between;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        header h3 {
+            font-size: clamp(1rem, 1.5vw, 1.2rem);
+            margin: 0;
+        }
+
+        main {
+            padding: clamp(15px, 3vw, 30px);
+            flex-grow: 1;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <h2>DIRECCIÓN</h2>
+        <nav>
+            <a href="#">📊 Dashboard</a>
+            <a href="#">👨‍🏫 Maestros</a>
+            <a href="#">🎓 Alumnos</a>
+            <a href="#">📅 Horarios</a>
+            <a href="/" style="margin-top: 50px; color: #e74c3c;">🚪 Salir</a>
+        </nav>
+    </aside>
+
+    <div class="wrapper">
+        <header>
+            <h3 id="userTitle">Cargando...</h3>
+            <span>🔔 Notificaciones</span>
+        </header>
+
+        <main>
+            <h1>Resumen Escolar</h1>
+            <div class="stats-grid">
+                <div class="card"><h3>150</h3><p>Alumnos</p></div>
+                <div class="card"><h3>12</h3><p>Maestros</p></div>
+                <div class="card"><h3>4</h3><p>Carreras</p></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Recuperamos el nombre que guardaremos al hacer login
+        const nombre = localStorage.getItem('nombre_usuario');
+        if(!nombre) window.location.href = '/'; // Seguridad básica
+        document.getElementById('userTitle').innerText = `Bienvenido, ${nombre}`;
+    </script>
+</body>
+</html>

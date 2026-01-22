@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",                        /* Soporte para funciones modernas de JS */
+    "module": "NodeNext",                      /* Necesario para "type": "module" */
+    "moduleResolution": "NodeNext",            /* Permite que TS encuentre los módulos correctamente */
+    "outDir": "./dist",                        /* Donde se guardará el código compilado */
+    "rootDir": "./src",                        /* Dónde está tu código fuente */
+    "strict": true,                            /* Habilita tipado fuerte (recomendado en TS) */
+    "esModuleInterop": true,                   /* Compatibilidad con paquetes antiguos */
+    "skipLibCheck": true,                      /* Acelera la compilación */
+    "verbatimModuleSyntax": true               /* Resuelve el error que tenías con el export del Enum */
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules"]
+}
